@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ZannBod Studio — AI QRIS Design Studio</title>
+
+  <!-- Anti-flash Theme Loader -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('zannbod_theme_mode') || 'dark';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = saved === 'auto' ? (prefersDark ? 'dark' : 'light') : saved;
+        document.documentElement.setAttribute('data-theme', resolved);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <!-- Fonts & Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            neonPurple: '#A855F7',
+            neonPink: '#EC4899',
+            neonCyan: '#00D4FF',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root[data-theme="dark"] {
+      --bg-main: #080808;
+      --bg-secondary: #070710;
+      --surface-card: rgba(17, 17, 29, 0.88);
+      --surface-strong: rgba(12, 12, 22, 0.96);
+      --surface-input: #0b0b15;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --chip-hover: rgba(0, 212, 255, 0.18);
+      --grid-line: rgba(255, 255, 255, 0.06);
+      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.45);
+      --ambient-a: rgba(168, 85, 247, 0.16);
+      --ambient-b: rgba(0, 212, 255, 0.12);
+    }
+
+    :root[data-theme="light"] {
+      --bg-main: #f3f4f6;
+      --bg-secondary: #ffffff;
+      --surface-card: rgba(255, 255, 255, 0.96);
+      --surface-strong: #ffffff;
+      --surface-input: #f8fafc;
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --chip-bg: #eef2f7;
+      --chip-hover: #e0f2fe;
+      --grid-line: rgba(15, 23, 42, 0.07);
+      --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --ambient-a: rgba(168, 85, 247, 0.08);
+      --ambient-b: rgba(0, 212, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--ambient-a), transparent 36%),
+        radial-gradient(circle at 88% 12%, var(--ambient-b), transparent 34%),
+        linear-gradient(180deg, var(--bg-main), var(--bg-secondary));
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .zb-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .zb-card-strong {
+      background: var(--surface-strong);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .zb-input {
+      background: var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+    .zb-input:focus {
+      outline: none;
+      border-color: #00D4FF;
+      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.2);
+    }
+
+    .zb-muted { color: var(--text-muted); }
+    .zb-sub { color: var(--text-secondary); }
+
+    .zb-chip {
+      background: var(--chip-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .zb-chip:hover {
+      background: var(--chip-hover);
+      color: var(--text-primary);
+      border-color: rgba(0, 212, 255, 0.45);
+    }
+    .zb-chip.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(0, 212, 255, 0.22));
+      border-color: #00D4FF;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .neon-btn {
+      background: linear-gradient(135deg, #A855F7 0%, #EC4899 52%, #00D4FF 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .neon-btn:hover { opacity: 0.94; }
+    .neon-btn:active { transform: scale(0.98); }
+
+    .mode-pill, .type-pill {
+      background: var(--chip-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .mode-pill.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.26), rgba(0, 212, 255, 0.20));
+      border-color: #00D4FF;
+      color: var(--text-primary);
+      box-shadow: 0 0 0 1px rgba(0, 212, 255, 0.35);
+    }
+    .type-pill.active {
+      background: linear-gradient(135deg, #A855F7, #00D4FF);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .canvas-stage-wrap {
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .canvas-artboard {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 18px;
+      touch-action: none;
+      user-select: none;
+      background: #0d0d1a;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+    }
+
+    .canvas-layer-item {
+      position: absolute;
+      transform-origin: center center;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .canvas-layer-item:active { cursor: grabbing; }
+    .canvas-layer-item.selected {
+      outline: 2px dashed #00D4FF;
+      outline-offset: 2px;
+    }
+    .canvas-layer-item.locked { cursor: not-allowed; }
+    .canvas-layer-item.cropped img { object-fit: cover; border-radius: 12px; }
+
+    #zb-toast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Toast Notification -->
+  <div id="zb-toast" class="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] opacity-0 translate-y-2 px-4 py-2 rounded-2xl bg-slate-900/95 text-white text-xs font-bold border border-cyan-400/40 shadow-2xl">
+    Siap
+  </div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-40 zb-card-strong border-b border-t-0 border-x-0">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl neon-btn flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">
+            ZannBod <span class="bg-gradient-to-r from-neonPurple via-neonPink to-neonCyan bg-clip-text text-transparent">Studio</span>
+          </h1>
+          <p class="text-[10px] sm:text-[11px] zb-muted truncate">AI QRIS Design Studio • Tanpa Login</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1 p-1 rounded-2xl zb-card" role="group" aria-label="Pengaturan Tema">
+          <button type="button" data-action="theme" data-theme-val="light" class="zb-chip px-2 py-1 rounded-xl text-[11px] font-semibold">☀️ <span class="hidden sm:inline">Terang</span></button>
+          <button type="button" data-action="theme" data-theme-val="dark" class="zb-chip px-2 py-1 rounded-xl text-[11px] font-semibold">🌙 <span class="hidden sm:inline">Gelap</span></button>
+          <button type="button" data-action="theme" data-theme-val="auto" class="zb-chip px-2 py-1 rounded-xl text-[11px] font-semibold">⚙️ <span class="hidden sm:inline">Otomatis</span></button>
+        </div>
+
+        <button type="button" data-action="open-modal" data-modal="modal-history" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1">
+          <i data-lucide="history" class="w-3.5 h-3.5 text-neonCyan"></i>
+          <span class="hidden sm:inline">Riwayat</span>
+          <span id="history-count-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-neonPurple/20 text-neonPurple font-bold">0</span>
+        </button>
+
+        <button type="button" data-action="open-modal" data-modal="modal-tutorial" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5 text-neonPink"></i>
+          <span>Tutorial</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN UNIFIED STUDIO ================= -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- 1. 4-MODE BAR -->
+    <section class="zb-card rounded-3xl p-3 sm:p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-neonCyan shrink-0">Mode Studio</span>
+          <span id="studio-mode-desc" class="text-xs zb-sub truncate">Karakter: Fokus pada objek pilihan di satu kanvas terpadu.</span>
+        </div>
+        <button type="button" data-action="reset-studio" class="zb-chip px-2.5 py-1 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1">
+          <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset Studio
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button type="button" data-action="set-mode" data-mode="karakter" class="mode-pill active px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="user-check" class="w-4 h-4 text-neonCyan"></i> 1. Karakter
+        </button>
+        <button type="button" data-action="set-mode" data-mode="tulisan" class="mode-pill px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="type" class="w-4 h-4 text-neonPurple"></i> 2. Tulisan
+        </button>
+        <button type="button" data-action="set-mode" data-mode="qris_only" class="mode-pill px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="qr-code" class="w-4 h-4 text-emerald-500"></i> 3. QRIS Only
+        </button>
+        <button type="button" data-action="set-mode" data-mode="gabungan" class="mode-pill px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="layers" class="w-4 h-4 text-neonPink"></i> 4. Gabungan Desain
+        </button>
+      </div>
+    </section>
+
+    <!-- Safety Warnings -->
+    <div id="studio-warnings" class="space-y-2"></div>
+
+    <!-- 2. WORKSPACE GRID -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT COLUMN: PROMPT + QRIS + PROOF -->
+      <div class="xl:col-span-5 space-y-4">
+
+        <!-- Universal Prompt Builder -->
+        <section class="zb-card rounded-3xl p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="pb-heading-title" class="text-sm sm:text-base font-extrabold flex items-center gap-1.5">
+                <i data-lucide="wand-2" class="w-4 h-4 text-neonCyan"></i> Universal Prompt Studio
+              </h2>
+              <p class="text-[11px] zb-muted">Tanpa label game, franchise, atau kategori otomatis di hasil prompt.</p>
+            </div>
+            <button type="button" data-action="ai-suggest" class="neon-btn px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Saran AI
+            </button>
+          </div>
+
+          <!-- Object Type First + Name Directly Below -->
+          <div id="pb-objects-section" class="space-y-2.5 p-3 rounded-2xl zb-card-strong">
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-bold zb-sub uppercase tracking-wide">Pilih Jenis Objek</span>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-action="set-obj-type" data-obj-type="Anime" class="type-pill active py-2 rounded-xl text-xs font-semibold">Anime</button>
+                <button type="button" data-action="set-obj-type" data-obj-type="Hero" class="type-pill py-2 rounded-xl text-xs font-semibold">Hero</button>
+                <button type="button" data-action="set-obj-type" data-obj-type="Skin" class="type-pill py-2 rounded-xl text-xs font-semibold">Skin</button>
+                <button type="button" data-action="set-obj-type" data-obj-type="Tulisan" class="type-pill py-2 rounded-xl text-xs font-semibold">Tulisan</button>
+              </div>
+            </div>
+
+            <div class="space-y-1 pt-1">
+              <label id="pb-dynamic-name-label" for="pb-dynamic-name" class="text-xs font-bold text-neonCyan block">Nama Anime</label>
+              <input id="pb-dynamic-name" type="text" placeholder="Tulis nama anime atau karakter..." class="zb-input w-full rounded-xl px-3 py-2 text-xs sm:text-sm" />
+            </div>
+
+            <!-- Character Style Selector -->
+            <div class="space-y-1.5 pt-2 border-t border-slate-500/15">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold zb-sub uppercase tracking-wide">Bentuk / Gaya Karakter</span>
+                <span id="pb-char-style-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neonPurple/15 text-neonPurple">Otomatis</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-action="set-char-style" data-char-style="asli" class="type-pill py-2 rounded-xl text-[11px] font-semibold">Karakter Asli</button>
+                <button type="button" data-action="set-char-style" data-char-style="chibi" class="type-pill py-2 rounded-xl text-[11px] font-semibold">Chibi</button>
+                <button type="button" data-action="set-char-style" data-char-style="auto" class="type-pill active py-2 rounded-xl text-[11px] font-semibold">Otomatis</button>
+              </div>
+              <p id="pb-char-style-desc" class="text-[10px] zb-muted">Menyesuaikan instruksi pengguna: chibi jika disebut, selain itu proporsi normal.</p>
+            </div>
+
+            <div id="pb-extra-objects-list" class="space-y-2"></div>
+
+            <button type="button" data-action="add-extra-obj" class="zb-chip w-full py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 border-dashed">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-neonCyan"></i> Tambah Objek
+            </button>
+          </div>
+
+          <!-- Fields & Chips -->
+          <div class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="space-y-1">
+                <label for="pb-skin-opt" class="font-semibold zb-sub">Nama Skin (opsional)</label>
+                <input id="pb-skin-opt" type="text" placeholder="Contoh: Obsidian Blade" class="zb-input w-full rounded-xl px-3 py-2" />
+              </div>
+              <div class="space-y-1">
+                <label for="pb-text-opt" class="font-semibold zb-sub">Tulisan Ditampilkan (opsional)</label>
+                <input id="pb-text-opt" type="text" placeholder="Contoh: ZANN OFFICIAL" class="zb-input w-full rounded-xl px-3 py-2" />
+              </div>
+              <div class="space-y-1">
+                <label for="pb-color" class="font-semibold zb-sub">Warna</label>
+                <input id="pb-color" type="text" placeholder="Biru neon, emas & hitam..." class="zb-input w-full rounded-xl px-3 py-2" />
+                <div id="chips-color" class="flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+              <div class="space-y-1">
+                <label for="pb-acc" class="font-semibold zb-sub">Aksesoris</label>
+                <input id="pb-acc" type="text" placeholder="Pedang, sayap, mahkota..." class="zb-input w-full rounded-xl px-3 py-2" />
+                <div id="chips-acc" class="flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+              <div class="space-y-1">
+                <label for="pb-bg" class="font-semibold zb-sub">Background</label>
+                <input id="pb-bg" type="text" placeholder="Arena, kota malam, galaxy..." class="zb-input w-full rounded-xl px-3 py-2" />
+                <div id="chips-bg" class="flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+              <div class="space-y-1">
+                <label for="pb-pose" class="font-semibold zb-sub">Pose</label>
+                <input id="pb-pose" type="text" placeholder="Siap bertarung, berdiri keren..." class="zb-input w-full rounded-xl px-3 py-2" />
+                <div id="chips-pose" class="flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+              <div class="space-y-1">
+                <label for="pb-expr" class="font-semibold zb-sub">Ekspresi Wajah</label>
+                <input id="pb-expr" type="text" placeholder="Fokus tegas, ceria..." class="zb-input w-full rounded-xl px-3 py-2" />
+                <div id="chips-expr" class="flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+              <div class="space-y-1">
+                <label for="pb-lighting" class="font-semibold zb-sub">Pencahayaan</label>
+                <input id="pb-lighting" type="text" placeholder="Rim light neon, sinematik..." class="zb-input w-full rounded-xl px-3 py-2" />
+                <div id="chips-lighting" class="flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+              <div class="space-y-1">
+                <label for="pb-comp" class="font-semibold zb-sub">Komposisi</label>
+                <input id="pb-comp" type="text" placeholder="Full body, half body..." class="zb-input w-full rounded-xl px-3 py-2" />
+                <div id="chips-comp" class="flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+              <div class="space-y-1">
+                <label for="pb-style" class="font-semibold zb-sub">Gaya Desain</label>
+                <input id="pb-style" type="text" placeholder="3D Render, Anime, Tipografi..." class="zb-input w-full rounded-xl px-3 py-2" />
+                <div id="chips-style" class="flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+              <div class="space-y-1 sm:col-span-2">
+                <label for="pb-fx" class="font-semibold zb-sub">Efek Tambahan</label>
+                <input id="pb-fx" type="text" placeholder="Glow neon, partikel energi..." class="zb-input w-full rounded-xl px-3 py-2" />
+                <div id="chips-fx" class="flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label for="pb-extra" class="font-semibold zb-sub">Deskripsi Tambahan</label>
+              <input id="pb-extra" type="text" placeholder="Instruksi tambahan atau tata letak..." class="zb-input w-full rounded-xl px-3 py-2" />
+            </div>
+
+            <!-- Reference Images -->
+            <div class="pt-1 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="cursor-pointer zb-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5 text-neonPurple"></i> Upload Referensi
+                  <input id="input-ref-upload" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
+                </label>
+                <span id="pb-ref-count" class="text-[11px] zb-muted">0 gambar referensi</span>
+              </div>
+              <div id="pb-ref-strip" class="flex gap-2 overflow-x-auto pb-1"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <span id="pb-theme-badge" class="hidden px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-500 font-bold"></span>
+            <span id="pb-honest-note" class="hidden px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-500 font-semibold"></span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-action="ai-suggest" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-bold">Saran AI</button>
+            <button type="button" data-action="gen-prompt" class="neon-btn px-3 py-1.5 rounded-xl text-xs font-bold">Generate Prompt</button>
+            <button type="button" data-action="edit-prompt" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold">Edit Prompt</button>
+            <button type="button" data-action="copy-prompt" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-bold text-neonCyan">Salin Prompt</button>
+            <button type="button" data-action="gen-design" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-500 text-xs font-bold">Generate Desain</button>
+            <button type="button" data-action="open-hd" data-hd-src="canvas" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-neonPurple via-neonPink to-neonCyan text-white text-xs font-extrabold inline-flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> HD MAX
+            </button>
+            <button type="button" data-action="regen" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold">Generate Ulang</button>
+            <button type="button" data-action="mode-prompt" data-mode="qris_only" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-500 text-xs font-semibold">Gunakan di QRIS Only</button>
+            <button type="button" data-action="mode-prompt" data-mode="gabungan" class="px-2.5 py-1.5 rounded-xl bg-neonPink/15 border border-neonPink/35 text-neonPink text-xs font-semibold">Gunakan di Gabungan</button>
+          </div>
+
+          <textarea id="studio-prompt-output" rows="4" placeholder="Hasil prompt universal akan muncul di sini..." class="zb-input w-full rounded-2xl p-3 text-xs leading-relaxed"></textarea>
+        </section>
+
+        <!-- QRIS Controls -->
+        <section class="zb-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold flex items-center gap-1.5">
+                <i data-lucide="qr-code" class="w-4 h-4 text-emerald-500"></i> Kontrol QRIS Asli
+              </h2>
+              <p class="text-[11px] zb-muted">Pola QR asli tidak pernah digambar ulang atau diubah.</p>
+            </div>
+            <button type="button" id="btn-lock-qris" data-action="toggle-qris-lock" class="zb-chip px-2.5 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1">
+              <i data-lucide="unlock" class="w-3 h-3"></i> Buka Kunci
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <label class="cursor-pointer neon-btn px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload QRIS Asli
+              <input id="input-qris-upload" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            </label>
+            <button type="button" data-action="reset-qris" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold">Reset Posisi</button>
+          </div>
+
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 text-[10px]">
+            <button type="button" data-action="qris-size" data-size="xs" class="zb-chip py-1.5 rounded-lg font-semibold">Sgt Kecil</button>
+            <button type="button" data-action="qris-size" data-size="sm" class="zb-chip py-1.5 rounded-lg font-semibold">Kecil</button>
+            <button type="button" data-action="qris-size" data-size="md" class="zb-chip py-1.5 rounded-lg font-semibold">Sedang</button>
+            <button type="button" data-action="qris-size" data-size="lg" class="zb-chip py-1.5 rounded-lg font-semibold">Besar</button>
+            <button type="button" data-action="qris-size" data-size="xl" class="zb-chip py-1.5 rounded-lg font-semibold">Sgt Besar</button>
+            <button type="button" data-action="focus-qris-w" class="zb-chip py-1.5 rounded-lg font-bold text-neonCyan">Custom</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-[11px]">
+            <div>
+              <div class="flex justify-between zb-muted"><span>Lebar</span><span id="qris-w-val">130px</span></div>
+              <input id="qris-w-slider" type="range" min="60" max="320" value="130" class="w-full accent-emerald-500" />
+            </div>
+            <div>
+              <div class="flex justify-between zb-muted"><span>Tinggi</span><span id="qris-h-val">130px</span></div>
+              <input id="qris-h-slider" type="range" min="60" max="320" value="130" class="w-full accent-emerald-500" />
+            </div>
+            <div>
+              <div class="flex justify-between zb-muted"><span>Margin</span><span id="qris-margin-val">8%</span></div>
+              <input id="qris-margin-slider" type="range" min="2" max="24" value="8" class="w-full accent-neonCyan" />
+            </div>
+            <div>
+              <div class="flex justify-between zb-muted"><span>Rotasi</span><span id="qris-rot-val">0°</span></div>
+              <input id="qris-rot-slider" type="range" min="-180" max="180" value="0" class="w-full accent-neonPurple" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1 text-[10px] font-semibold">
+            <button type="button" data-action="qris-pos" data-pos="tl" class="zb-chip py-1.5 rounded-lg">Kiri Atas</button>
+            <button type="button" data-action="qris-pos" data-pos="tc" class="zb-chip py-1.5 rounded-lg">Tengah Atas</button>
+            <button type="button" data-action="qris-pos" data-pos="tr" class="zb-chip py-1.5 rounded-lg">Kanan Atas</button>
+            <button type="button" data-action="qris-pos" data-pos="ml" class="zb-chip py-1.5 rounded-lg">Kiri Tengah</button>
+            <button type="button" data-action="qris-pos" data-pos="mc" class="zb-chip py-1.5 rounded-lg">Tengah</button>
+            <button type="button" data-action="qris-pos" data-pos="mr" class="zb-chip py-1.5 rounded-lg">Kanan Tengah</button>
+            <button type="button" data-action="qris-pos" data-pos="bl" class="zb-chip py-1.5 rounded-lg">Kiri Bawah</button>
+            <button type="button" data-action="qris-pos" data-pos="bc" class="zb-chip py-1.5 rounded-lg">Tengah Bawah</button>
+            <button type="button" data-action="qris-pos" data-pos="br" class="zb-chip py-1.5 rounded-lg">Kanan Bawah</button>
+          </div>
+        </section>
+
+        <!-- Optional Proof of Transfer -->
+        <section class="zb-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold flex items-center gap-1.5">
+              <i data-lucide="receipt" class="w-4 h-4 text-amber-500"></i> Bukti Transfer (Opsional)
+            </h2>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-500">
+              MENUNGGU VERIFIKASI
+            </span>
+          </div>
+          <p class="text-[11px] zb-muted">Opsional. Mengunggah gambar tidak memverifikasi pembayaran secara otomatis.</p>
+          <div class="flex flex-wrap gap-1.5">
+            <label class="cursor-pointer zb-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i> Galeri HP
+              <input id="input-proof-upload" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            </label>
+            <button type="button" data-action="toggle-proof" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold">Tampilkan / Sembunyikan</button>
+            <button type="button" data-action="remove-proof" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold text-red-500">Hapus</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: LIVE CANVAS + INSPECTOR + LAYERS -->
+      <div class="xl:col-span-7 space-y-4">
+        <section class="zb-card rounded-3xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-1.5">
+                <i data-lucide="frame" class="w-4 h-4 text-neonPink"></i> Kanvas Editor Langsung
+              </h2>
+              <button type="button" id="btn-snap-toggle" data-action="toggle-snap" class="zb-chip active px-2 py-1 rounded-lg text-[10px] font-bold">Garis Bantu</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-action="undo" class="zb-chip p-1.5 rounded-lg" title="Undo"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-action="redo" class="zb-chip p-1.5 rounded-lg" title="Redo"><i data-lucide="redo-2" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-action="zoom" data-delta="-0.1" class="zb-chip p-1.5 rounded-lg" title="Zoom Out"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+              <span id="zoom-label" class="text-[11px] font-bold px-1.5 min-w-[44px] text-center">100%</span>
+              <button type="button" data-action="zoom" data-delta="0.1" class="zb-chip p-1.5 rounded-lg" title="Zoom In"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <label class="cursor-pointer zb-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5 text-neonCyan"></i> + Tambah Foto
+              <input id="input-photo-upload" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
+            </label>
+            <button type="button" data-action="add-text-layer" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1">
+              <i data-lucide="type" class="w-3.5 h-3.5 text-neonPurple"></i> + Tulisan
+            </button>
+            <button type="button" data-action="open-hd" data-hd-src="canvas" class="neon-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> HD MAX
+            </button>
+            <button type="button" data-action="fullscreen" class="zb-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Preview Fullscreen
+            </button>
+          </div>
+
+          <div class="canvas-stage-wrap rounded-2xl p-3 sm:p-5 flex items-center justify-center overflow-auto min-h-[380px] border border-dashed border-slate-500/25">
+            <div id="canvas-zoom-wrapper" style="transform: scale(1); transform-origin: center center; transition: transform 0.15s ease;">
+              <div id="studio-artboard" class="canvas-artboard">
+                <div id="guide-v" class="pointer-events-none absolute top-0 bottom-0 left-1/2 w-px bg-cyan-400/50 z-50"></div>
+                <div id="guide-h" class="pointer-events-none absolute left-0 right-0 top-1/2 h-px bg-cyan-400/50 z-50"></div>
+                <div id="artboard-layers-root" class="absolute inset-0"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" data-action="export" data-fmt="png" class="neon-btn px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PNG
+            </button>
+            <button type="button" data-action="export" data-fmt="jpeg" class="zb-chip px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-neonCyan"></i> Download JPG
+            </button>
+            <button type="button" data-action="save-history" class="zb-chip px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5 text-neonPurple"></i> Simpan ke Riwayat
+            </button>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <section class="zb-card rounded-3xl p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold flex items-center gap-1.5">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-neonCyan"></i> Inspector Layer
+              </h3>
+              <span id="inspector-layer-name" class="text-[11px] font-bold text-neonCyan truncate max-w-[140px]">QRIS Asli</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div>
+                <div class="flex justify-between zb-muted"><span>Lebar</span><span id="insp-w-val">130px</span></div>
+                <input id="insp-w" type="range" min="40" max="400" value="130" class="w-full accent-neonCyan" />
+              </div>
+              <div>
+                <div class="flex justify-between zb-muted"><span>Rotasi</span><span id="insp-rot-val">0°</span></div>
+                <input id="insp-rot" type="range" min="-180" max="180" value="0" class="w-full accent-neonPurple" />
+              </div>
+              <div class="col-span-2">
+                <div class="flex justify-between zb-muted"><span>Transparansi</span><span id="insp-op-val">100%</span></div>
+                <input id="insp-op" type="range" min="0.1" max="1" step="0.05" value="1" class="w-full accent-neonPink" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" data-action="layer-order" data-dir="1" class="zb-chip px-2 py-1 rounded-lg text-[11px] font-semibold">Ke Depan</button>
+              <button type="button" data-action="layer-order" data-dir="-1" class="zb-chip px-2 py-1 rounded-lg text-[11px] font-semibold">Ke Belakang</button>
+              <button type="button" data-action="layer-crop" class="zb-chip px-2 py-1 rounded-lg text-[11px] font-semibold">Crop</button>
+              <button type="button" data-action="layer-dup" class="zb-chip px-2 py-1 rounded-lg text-[11px] font-semibold">Duplikat</button>
+              <button type="button" data-action="layer-lock" class="zb-chip px-2 py-1 rounded-lg text-[11px] font-semibold">Kunci/Buka</button>
+              <button type="button" data-action="layer-del" class="zb-chip px-2 py-1 rounded-lg text-[11px] font-semibold text-red-500">Hapus</button>
+            </div>
+          </section>
+
+          <section class="zb-card rounded-3xl p-4 space-y-2.5 text-xs">
+            <h3 class="font-extrabold flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-neonPurple"></i> Daftar Layer Terpadu
+            </h3>
+            <div id="layer-list-panel" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-1"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= MODAL: TUTORIAL PROMPT ================= -->
+  <div id="modal-tutorial" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="zb-card-strong rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-500/20 flex items-center justify-between gap-2">
+        <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4 text-neonCyan"></i> Tutorial Prompt &amp; Panduan ZannBod
+        </h3>
+        <button type="button" data-action="close-modal" data-modal="modal-tutorial" class="zb-chip p-1.5 rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs zb-sub leading-relaxed">
+        <div class="p-3 rounded-2xl zb-card"><strong>Langkah 1 — Buat Prompt:</strong> Pilih jenis objek (<em>Anime, Hero, Skin, Tulisan</em>), isi nama di kolom tepat di bawahnya, pilih gaya (<em>Karakter Asli / Chibi / Otomatis</em>), lalu klik <strong>Generate Prompt</strong>.</div>
+        <div class="p-3 rounded-2xl zb-card"><strong>Langkah 2 — Salin Prompt:</strong> Klik <strong>Salin Prompt</strong> untuk menyalin seluruh prompt secara lengkap.</div>
+        <div class="p-3 rounded-2xl zb-card"><strong>Langkah 3 — Pilih AI &amp; Tempel Manual:</strong> Buka AI pilihan Anda lalu tempel prompt secara manual (tidak otomatis terkirim ke aplikasi eksternal):</div>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="zb-chip px-3 py-2 rounded-xl font-bold text-neonCyan">Buka Gemini</a>
+          <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer" class="zb-chip px-3 py-2 rounded-xl font-bold text-neonPurple">Buka Claude</a>
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="zb-chip px-3 py-2 rounded-xl font-bold text-emerald-500">Buka ChatGPT</a>
+        </div>
+        <div class="p-3 rounded-2xl zb-card"><strong>Langkah 4 — QRIS &amp; Bukti Transfer:</strong> Upload QRIS asli, atur ukuran &amp; posisi, kunci bila sudah pas. Bukti Transfer bersifat opsional dan selalu berstatus <em>MENUNGGU VERIFIKASI</em>.</div>
+        <div class="p-3 rounded-2xl zb-card"><strong>Langkah 5 — Simpan Hasil:</strong> Gunakan <strong>HD MAX</strong> bila perlu, lalu unduh <strong>PNG / JPG</strong> atau simpan ke Riwayat.</div>
+        <div class="p-3 rounded-2xl zb-card space-y-2">
+          <div class="font-bold">Contoh Prompt Siap Salin:</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="copy-example" data-sample="Desain dengan fokus utama pada &quot;Fanny&quot; dan tampilan &quot;Galactic Starhawk&quot;. Warna: ungu galaksi, biru bintang, perak &amp; cyan terang." class="zb-chip px-2.5 py-1.5 rounded-xl font-semibold">Contoh Hero/Skin</button>
+            <button type="button" data-action="copy-example" data-sample="Desain tipografi modern menampilkan tulisan &quot;ZANN OFFICIAL&quot; dengan ejaan yang persis sama." class="zb-chip px-2.5 py-1.5 rounded-xl font-semibold">Contoh Tulisan</button>
+            <button type="button" data-action="copy-example" data-sample="Tata letak QRIS asli yang bersih, kontras tinggi, dan mudah dipindai. Pertahankan pola kotak QR dan data asli." class="zb-chip px-2.5 py-1.5 rounded-xl font-semibold">Contoh QRIS Only</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: HISTORY ================= -->
+  <div id="modal-history" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="zb-card-strong rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-500/20 flex items-center justify-between gap-2">
+        <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4 text-neonPurple"></i> Riwayat Desain &amp; Prompt
+        </h3>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-action="clear-history" class="zb-chip px-2.5 py-1 rounded-xl text-[11px] font-semibold text-red-500">Hapus Semua</button>
+          <button type="button" data-action="close-modal" data-modal="modal-history" class="zb-chip p-1.5 rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="history-list" class="p-4 space-y-2 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: FULLSCREEN PREVIEW ================= -->
+  <div id="modal-fullscreen" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 gap-3">
+    <div class="flex items-center gap-2">
+      <span class="text-white text-xs font-semibold">Mode Screenshot Android</span>
+      <button type="button" data-action="close-modal" data-modal="modal-fullscreen" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold">Tutup</button>
+    </div>
+    <img id="fullscreen-preview-img" alt="Preview Desain" class="max-w-full max-h-[82vh] rounded-2xl shadow-2xl border border-white/15" />
+  </div>
+
+  <!-- ================= MODAL: HD MAX ================= -->
+  <div id="modal-hd-max" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="zb-card-strong rounded-3xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden border border-neonCyan/30 shadow-2xl">
+      <div class="p-3.5 sm:p-4 border-b border-slate-500/20 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl neon-btn flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-extrabold text-sm sm:text-base truncate">HD MAX Studio Enhancer</h3>
+            <p class="text-[10px] sm:text-[11px] zb-muted truncate">Pemrosesan lokal nyata di browser • Tanpa API key di frontend</p>
+          </div>
+        </div>
+        <button type="button" data-action="close-modal" data-modal="modal-hd-max" class="zb-chip p-2 rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-5 space-y-3 text-xs">
+          <div class="p-3 rounded-2xl zb-card space-y-2">
+            <div class="font-bold zb-sub flex items-center justify-between">
+              <span>Sumber Gambar</span>
+              <span id="hd-source-label" class="text-[10px] text-neonCyan">Kanvas Studio</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-action="hd-load-canvas" class="zb-chip px-2.5 py-1.5 rounded-xl font-semibold">Dari Kanvas</button>
+              <label class="cursor-pointer zb-chip px-2.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Galeri HP
+                <input id="input-hd-upload" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl zb-card space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold zb-sub">Tingkat Peningkatan</span>
+              <span id="hd-level-badge" class="px-2 py-0.5 rounded-full bg-neonCyan/15 text-neonCyan font-extrabold text-[11px]">HD MAX</span>
+            </div>
+            <input id="hd-level-slider" type="range" min="10" max="110" step="10" value="110" class="w-full accent-neonCyan" />
+            <div class="grid grid-cols-4 gap-1 text-[10px]">
+              <button type="button" data-action="hd-level" data-lvl="10" class="zb-chip py-1 rounded-lg">10%</button>
+              <button type="button" data-action="hd-level" data-lvl="30" class="zb-chip py-1 rounded-lg">30%</button>
+              <button type="button" data-action="hd-level" data-lvl="50" class="zb-chip py-1 rounded-lg">50%</button>
+              <button type="button" data-action="hd-level" data-lvl="70" class="zb-chip py-1 rounded-lg">70%</button>
+              <button type="button" data-action="hd-level" data-lvl="80" class="zb-chip py-1 rounded-lg">80%</button>
+              <button type="button" data-action="hd-level" data-lvl="90" class="zb-chip py-1 rounded-lg">90%</button>
+              <button type="button" data-action="hd-level" data-lvl="100" class="zb-chip py-1 rounded-lg">100%</button>
+              <button type="button" data-action="hd-level" data-lvl="110" class="zb-chip active py-1 rounded-lg font-extrabold">HD MAX</button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl zb-card space-y-2">
+            <div class="font-bold zb-sub">Upscale &amp; Format</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-action="hd-scale" data-scale="1" class="zb-chip py-1.5 rounded-xl font-semibold">1x Asli</button>
+              <button type="button" data-action="hd-scale" data-scale="2" class="zb-chip active py-1.5 rounded-xl font-semibold">2x Upscale</button>
+              <button type="button" data-action="hd-scale" data-scale="4" class="zb-chip py-1.5 rounded-xl font-semibold">4x Upscale</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-action="hd-fmt" data-fmt="png" class="zb-chip active py-1.5 rounded-xl font-semibold">PNG</button>
+              <button type="button" data-action="hd-fmt" data-fmt="jpeg" class="zb-chip py-1.5 rounded-xl font-semibold">JPG</button>
+            </div>
+            <label class="flex items-center gap-2 pt-1 cursor-pointer">
+              <input id="hd-qris-safe" type="checkbox" class="accent-emerald-500 w-4 h-4" />
+              <span class="text-[11px] font-semibold">Mode Aman QRIS (tanpa sharpen/blur)</span>
+            </label>
+            <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+              <div class="p-2 rounded-xl zb-card-strong">
+                <div class="zb-muted text-[10px]">Sebelum</div>
+                <div id="hd-res-before" class="font-bold">- × - px</div>
+              </div>
+              <div class="p-2 rounded-xl zb-card-strong">
+                <div class="zb-muted text-[10px]">Sesudah</div>
+                <div id="hd-res-after" class="font-bold text-neonCyan">- × - px</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-action="hd-process" class="neon-btn flex-1 py-2.5 rounded-xl font-bold">Proses HD</button>
+            <button type="button" data-action="hd-apply" class="px-3 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-500 font-bold">Gunakan Hasil HD</button>
+            <button type="button" data-action="hd-download" class="zb-chip px-3 py-2.5 rounded-xl font-bold">Download HD</button>
+          </div>
+          <div id="hd-status-line" class="text-[11px] zb-muted">Status: Siap diproses.</div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1">
+              <span class="zb-muted">Zoom:</span>
+              <button type="button" data-action="hd-zoom" data-zoom="1" class="zb-chip active px-2 py-1 rounded-lg">1x</button>
+              <button type="button" data-action="hd-zoom" data-zoom="1.5" class="zb-chip px-2 py-1 rounded-lg">1.5x</button>
+              <button type="button" data-action="hd-zoom" data-zoom="2" class="zb-chip px-2 py-1 rounded-lg">2x</button>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="zb-muted">Before/After:</span>
+              <input id="hd-split-slider" type="range" min="0" max="100" value="50" class="w-28 accent-neonCyan" />
+            </div>
+          </div>
+
+          <div class="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border border-slate-500/25 bg-black/40 flex items-center justify-center">
+            <div id="hd-compare-zoom-inner" class="relative w-full h-full flex items-center justify-center transition-transform duration-150">
+              <img id="hd-after-img" alt="Hasil HD" class="max-w-full max-h-full object-contain select-none" />
+              <div id="hd-before-clip" class="absolute inset-0 flex items-center justify-center pointer-events-none" style="clip-path: inset(0 50% 0 0);">
+                <img id="hd-before-img" alt="Gambar Asli" class="max-w-full max-h-full object-contain select-none" />
+              </div>
+              <div id="hd-divider-line" class="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-cyan-400 shadow-[0_0_10px_#00D4FF]" style="left:50%;"></div>
+            </div>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-bold">Asli</span>
+            <span id="hd-after-label" class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-neonCyan/90 text-slate-950 text-[10px] font-extrabold">HD MAX</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe localStorage helpers
+      var STORAGE_THEME = 'zannbod_theme_mode';
+      var STORAGE_HISTORY = 'zannbod_studio_history_v1';
+
+      function safeGet(key, fallback) {
+        try {
+          var v = localStorage.getItem(key);
+          return v === null ? fallback : v;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (m) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+        });
+      }
+
+      function refreshIcons() {
+        try {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (e) {}
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('zb-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('opacity-0', 'translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      // Theme System
+      function getThemeMode() {
+        return safeGet(STORAGE_THEME, 'dark');
+      }
+
+      function applyTheme(mode) {
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = mode === 'auto' ? (prefersDark ? 'dark' : 'light') : mode;
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.querySelectorAll('[data-theme-val]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-theme-val') === mode);
+        });
+      }
+
+      function setThemeMode(mode) {
+        safeSet(STORAGE_THEME, mode);
+        applyTheme(mode);
+        showToast('Tema: ' + (mode === 'light' ? 'Mode Terang' : mode === 'dark' ? 'Mode Gelap' : 'Otomatis'));
+      }
+
+      // Studio State
+      var studioMode = 'karakter';
+      var currentObjectType = 'Anime';
+      var characterStyleMode = 'auto';
+      var extraObjects = [];
+      var referenceImages = [];
+      var showSnapGuides = true;
+      var canvasZoom = 1;
+      var qrisMarginPct = 8;
+
+      var CHAR_THEME_DB = [
+        {
+          keys: ['fanny', 'galactic starhawk'],
+          label: 'Fanny / Galactic Starhawk',
+          color: 'Ungu galaksi, biru bintang, perak & cyan terang',
+          acc: 'Kabel baja bersinar, sayap mekanik ringan, sarung tangan tempur',
+          bg: 'Langit malam berbintang dengan jalur cahaya orbit',
+          pose: 'Melesat di udara dengan kabel terentang dinamis',
+          expr: 'Fokus tajam & penuh percaya diri',
+          lighting: 'Rim light biru-ungu dengan kilau bintang',
+          comp: 'Dynamic full body',
+          style: 'Sci-Fi Splash Art',
+          fx: 'Jejak cahaya kabel, partikel kosmik'
+        },
+        {
+          keys: ['alucard', 'obsidian blade'],
+          label: 'Alucard / Obsidian Blade',
+          color: 'Hitam obsidian, merah delima, abu baja & aksen perak',
+          acc: 'Pedang besar gelap berukir, jubah asimetris',
+          bg: 'Kastil malam berkabut dengan pantulan obor merah',
+          pose: 'Siap menerjang dengan pedang tersampir di bahu',
+          expr: 'Dingin, tegas & karismatik',
+          lighting: 'Chiaroscuro dramatis dengan sorot merah tipis',
+          comp: 'Half body heroik',
+          style: 'Dark Fantasy Render',
+          fx: 'Bara gelap, kabut tipis'
+        },
+        {
+          keys: ['mikasa', 'ackerman'],
+          label: 'Mikasa',
+          color: 'Hitam arang, merah tua syal, abu-abu netral',
+          acc: 'Syal merah melilit leher, perlengkapan manuver',
+          bg: 'Atap kota berawan dengan kabut tipis',
+          pose: 'Berdiri waspada dengan kuda-kuda seimbang',
+          expr: 'Tenang, fokus & protektif',
+          lighting: 'Cahaya mendung lembut dengan kontras bersih',
+          comp: 'Medium portrait / half body',
+          style: 'Anime Key Visual',
+          fx: 'Helekan angin, debu halus'
+        }
+      ];
+
+      var OBJECT_TYPE_META = {
+        Anime: {
+          label: 'Nama Anime',
+          placeholder: 'Tulis nama anime atau karakter...',
+          neutral: { label: 'Anime Serasi', color: 'Biru langit, putih & aksen kontras lembut', acc: 'Perlengkapan sesuai referensi karakter', bg: 'Latar gradasi bersih dengan kedalaman ruang', pose: 'Pose natural sesuai karakter', expr: 'Ekspresi sesuai karakter', lighting: 'Soft cinematic lighting', comp: 'Half body', style: 'Anime Illustration', fx: 'Cahaya tepi halus' }
+        },
+        Hero: {
+          label: 'Nama Hero',
+          placeholder: 'Tulis nama hero...',
+          neutral: { label: 'Hero Serasi', color: 'Kontras tinggi sesuai identitas hero', acc: 'Senjata & armor sesuai referensi hero', bg: 'Arena bertingkat dengan pencahayaan fokus', pose: 'Pose siaga tempur', expr: 'Fokus & penuh determinasi', lighting: 'Dramatic arena rim light', comp: 'Full body', style: 'Game Key Art', fx: 'Debu arena & kilau senjata' }
+        },
+        Skin: {
+          label: 'Nama Skin',
+          placeholder: 'Tulis nama skin...',
+          neutral: { label: 'Skin Serasi', color: 'Palet dominan sesuai nama skin', acc: 'Detail kostum & ornamen khas skin', bg: 'Latar tematik serasi dengan palet skin', pose: 'Pose pamer kostum yang jelas', expr: 'Percaya diri', lighting: 'Studio highlight pada detail kostum', comp: 'Full body showcase', style: 'Detailed Concept Art', fx: 'Partikel selaras tema skin' }
+        },
+        Tulisan: {
+          label: 'Nama/Teks',
+          placeholder: 'Tulis nama atau teks yang ingin dibuat...',
+          neutral: { label: 'Tipografi Serasi', color: 'Kontras tinggi mudah dibaca', acc: 'Garis bingkai tipis & aksen minimal', bg: 'Latar bersih bergradasi halus', pose: 'Tata letak simetris terpusat', expr: 'Fokus pada keterbacaan teks', lighting: 'Clean specular highlight', comp: 'Centered typography', style: 'Modern Typography', fx: 'Glow halus di belakang huruf' }
+        }
+      };
+
+      function makeDefaultQrisSvg() {
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">' +
+          '<rect width="180" height="180" rx="14" fill="#ffffff"/>' +
+          '<rect x="14" y="14" width="44" height="44" fill="#0f172a"/><rect x="22" y="22" width="28" height="28" fill="#ffffff"/><rect x="28" y="28" width="16" height="16" fill="#0f172a"/>' +
+          '<rect x="122" y="14" width="44" height="44" fill="#0f172a"/><rect x="130" y="22" width="28" height="28" fill="#ffffff"/><rect x="136" y="28" width="16" height="16" fill="#0f172a"/>' +
+          '<rect x="14" y="122" width="44" height="44" fill="#0f172a"/><rect x="22" y="130" width="28" height="28" fill="#ffffff"/><rect x="28" y="136" width="16" height="16" fill="#0f172a"/>' +
+          '<rect x="74" y="24" width="12" height="12" fill="#0f172a"/><rect x="94" y="24" width="12" height="24" fill="#0f172a"/>' +
+          '<rect x="74" y="64" width="24" height="12" fill="#0f172a"/><rect x="108" y="70" width="12" height="28" fill="#0f172a"/>' +
+          '<rect x="28" y="80" width="24" height="12" fill="#0f172a"/><rect x="64" y="96" width="28" height="12" fill="#0f172a"/>' +
+          '<rect x="132" y="86" width="20" height="20" fill="#0f172a"/><rect x="80" y="126" width="22" height="22" fill="#0f172a"/>' +
+          '<text x="90" y="174" font-family="Arial,sans-serif" font-size="9" font-weight="bold" text-anchor="middle" fill="#334155">UPLOAD QRIS ASLI</text></svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function createDefaultLayers() {
+        return [
+          { id: 'layer-bg', kind: 'bg', label: 'Background', visible: true, locked: true, x: 0, y: 0, w: 360, h: 450, rot: 0, opacity: 1, crop: false, color: '#0f172a' },
+          { id: 'layer-char', kind: 'image', label: 'Karakter / Objek', visible: true, locked: false, x: 95, y: 95, w: 170, h: 170, rot: 0, opacity: 1, crop: false, src: '' },
+          { id: 'layer-text', kind: 'text', label: 'Tulisan', visible: true, locked: false, x: 60, y: 34, w: 240, h: 46, rot: 0, opacity: 1, crop: false, text: 'ZANN OFFICIAL', color: '#ffffff' },
+          { id: 'layer-qris', kind: 'qris', label: 'QRIS Asli', visible: true, locked: false, x: 115, y: 278, w: 130, h: 130, rot: 0, opacity: 1, crop: false, src: makeDefaultQrisSvg() },
+          { id: 'layer-proof', kind: 'proof', label: 'Bukti Transfer (Opsional)', visible: false, locked: false, x: 20, y: 300, w: 86, h: 110, rot: 0, opacity: 1, crop: false, src: '' }
+        ];
+      }
+
+      var layers = createDefaultLayers();
+      var selectedLayerId = 'layer-qris';
+      var undoStack = [];
+      var redoStack = [];
+
+      function getLayer(id) {
+        return layers.find(function (l) { return l.id === id; });
+      }
+
+      function pushUndo() {
+        undoStack.push(JSON.stringify(layers));
+        if (undoStack.length > 25) undoStack.shift();
+        redoStack = [];
+      }
+
+      function resolveCharacterStyle() {
+        if (studioMode === 'qris_only') return 'none';
+        if (characterStyleMode === 'asli' || characterStyleMode === 'chibi') return characterStyleMode;
+        var raw = [
+          document.getElementById('pb-dynamic-name').value,
+          document.getElementById('pb-skin-opt').value,
+          document.getElementById('pb-extra').value,
+          document.getElementById('pb-style').value
+        ].join(' ').toLowerCase();
+        return /\b(chibi|sd|mini|imut|lucu)\b/.test(raw) ? 'chibi' : 'asli';
+      }
+
+      function setCharacterStyle(mode) {
+        characterStyleMode = mode;
+        document.querySelectorAll('[data-char-style]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-char-style') === mode);
+        });
+        var badge = document.getElementById('pb-char-style-badge');
+        var desc = document.getElementById('pb-char-style-desc');
+        if (mode === 'chibi') {
+          badge.textContent = 'Chibi';
+          desc.textContent = 'Kepala lebih besar, tubuh kecil & mata ekspresif; identitas & ciri khas tetap dijaga.';
+        } else if (mode === 'asli') {
+          badge.textContent = 'Karakter Asli';
+          desc.textContent = 'Proporsi tubuh normal, wajah & kostum konsisten tanpa diubah menjadi chibi.';
+        } else {
+          badge.textContent = 'Otomatis';
+          desc.textContent = 'Menyesuaikan instruksi pengguna: chibi jika disebut, selain itu proporsi normal.';
+        }
+        renderSuggestionChips();
+        generateStudioPrompt();
+      }
+
+      function renderSuggestionChips() {
+        var resolved = resolveCharacterStyle();
+        var chipSets = {
+          color: ['Senada nama/skin', 'Kontras tinggi', 'Gelap & neon', 'Pastel bersih'],
+          acc: ['Sesuai referensi', 'Senjata utama', 'Jubah tipis', 'Minimal'],
+          bg: ['Arena bersih', 'Gradasi gelap', 'Kota malam', 'Latar polos'],
+          pose: resolved === 'chibi' ? ['Duduk imut', 'Melambaikan tangan', 'Siaga mini', 'Melompat ceria'] : ['Siap bertarung', 'Berdiri heroik', 'Melesat dinamis', 'Santai natural'],
+          expr: resolved === 'chibi' ? ['Mata berbinar', 'Cemberut lucu', 'Senyum manis', 'Fokus imut'] : ['Fokus tegas', 'Tenang & dingin', 'Percaya diri', 'Waspada'],
+          lighting: ['Rim light tajam', 'Sinematik', 'Soft studio', 'Dramatis'],
+          comp: resolved === 'chibi' ? ['Chibi full body', 'Sticker framing'] : ['Full body', 'Half body', 'Close-up'],
+          style: resolved === 'chibi' ? ['Chibi Illustration', 'SD Sticker Art'] : ['3D Render', 'Anime Key Visual', 'Concept Art'],
+          fx: ['Partikel energi', 'Glow lembut', 'Kilatan cahaya', 'Bersih']
+        };
+        Object.keys(chipSets).forEach(function (key) {
+          var wrap = document.getElementById('chips-' + key);
+          if (!wrap) return;
+          wrap.innerHTML = chipSets[key].map(function (txt) {
+            return '<button type="button" data-action="apply-chip" data-field="' + key + '" data-val="' + escapeHtml(txt) + '" class="zb-chip px-2 py-0.5 rounded-md text-[10px] font-medium">' + escapeHtml(txt) + '</button>';
+          }).join('');
+        });
+      }
+
+      function setObjectType(type) {
+        currentObjectType = type;
+        document.querySelectorAll('[data-obj-type]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-obj-type') === type);
+        });
+        var meta = OBJECT_TYPE_META[type] || OBJECT_TYPE_META.Anime;
+        document.getElementById('pb-dynamic-name-label').textContent = meta.label;
+        document.getElementById('pb-dynamic-name').placeholder = meta.placeholder;
+        renderSuggestionChips();
+      }
+
+      function renderExtraObjects() {
+        var list = document.getElementById('pb-extra-objects-list');
+        if (!list) return;
+        list.innerHTML = extraObjects.map(function (o, i) {
+          return '<div class="flex items-center gap-1.5">' +
+            '<select data-extra-idx="' + i + '" class="zb-input rounded-xl px-2 py-1.5 text-xs extra-obj-type">' +
+            ['Anime', 'Hero', 'Skin', 'Tulisan'].map(function (t) {
+              return '<option value="' + t + '"' + (o.type === t ? ' selected' : '') + '>' + t + '</option>';
+            }).join('') +
+            '</select>' +
+            '<input data-extra-idx="' + i + '" type="text" value="' + escapeHtml(o.name) + '" placeholder="Nama objek tambahan..." class="zb-input flex-1 rounded-xl px-2.5 py-1.5 text-xs extra-obj-name" />' +
+            '<button type="button" data-action="del-extra-obj" data-idx="' + i + '" class="zb-chip px-2 py-1.5 rounded-xl text-xs text-red-500 font-bold">×</button>' +
+            '</div>';
+        }).join('');
+      }
+
+      function getAllObjects() {
+        var out = [];
+        var mainName = document.getElementById('pb-dynamic-name').value.trim();
+        if (mainName) out.push({ type: currentObjectType, name: mainName });
+        extraObjects.forEach(function (o) {
+          if ((o.name || '').trim()) out.push({ type: o.type, name: o.name.trim() });
+        });
+        return out;
+      }
+
+      function runAiSuggestions() {
+        var objs = getAllObjects();
+        var skinOpt = document.getElementById('pb-skin-opt').value.trim();
+        var textOpt = document.getElementById('pb-text-opt').value.trim();
+        var hay = (objs.map(function (o) { return o.name; }).join(' ') + ' ' + skinOpt + ' ' + textOpt).toLowerCase().trim();
+
+        var matched = null;
+        if (hay) {
+          matched = CHAR_THEME_DB.find(function (entry) {
+            return entry.keys.some(function (k) { return hay.indexOf(k) !== -1; });
+          }) || null;
+        }
+        var theme = matched || (OBJECT_TYPE_META[currentObjectType] || OBJECT_TYPE_META.Anime).neutral;
+        var resolved = resolveCharacterStyle();
+
+        document.getElementById('pb-color').value = theme.color;
+        document.getElementById('pb-acc').value = theme.acc;
+        document.getElementById('pb-bg').value = theme.bg;
+        document.getElementById('pb-pose').value = resolved === 'chibi' ? 'Pose chibi ekspresif & menggemaskan' : theme.pose;
+        document.getElementById('pb-expr').value = resolved === 'chibi' ? 'Mata besar berkilau & lucu' : theme.expr;
+        document.getElementById('pb-lighting').value = theme.lighting;
+        document.getElementById('pb-comp').value = resolved === 'chibi' ? 'Chibi full body' : theme.comp;
+        document.getElementById('pb-style').value = resolved === 'chibi' ? 'Chibi Illustration' : theme.style;
+        document.getElementById('pb-fx').value = theme.fx;
+
+        var badge = document.getElementById('pb-theme-badge');
+        badge.textContent = 'Saran Terkunci: Tema ' + theme.label;
+        badge.classList.remove('hidden');
+
+        var note = document.getElementById('pb-honest-note');
+        if (!matched && !referenceImages.length) {
+          note.textContent = 'Identitas belum terverifikasi — unggah gambar referensi agar detail tetap akurat.';
+          note.classList.remove('hidden');
+        } else {
+          note.classList.add('hidden');
+        }
+
+        generateStudioPrompt();
+        showToast('Saran AI diterapkan: ' + theme.label);
+      }
+
+      function generateStudioPrompt() {
+        var objs = getAllObjects();
+        var skinOpt = document.getElementById('pb-skin-opt').value.trim();
+        var textOpt = document.getElementById('pb-text-opt').value.trim();
+        var color = document.getElementById('pb-color').value.trim();
+        var acc = document.getElementById('pb-acc').value.trim();
+        var bg = document.getElementById('pb-bg').value.trim();
+        var pose = document.getElementById('pb-pose').value.trim();
+        var expr = document.getElementById('pb-expr').value.trim();
+        var lighting = document.getElementById('pb-lighting').value.trim();
+        var comp = document.getElementById('pb-comp').value.trim();
+        var style = document.getElementById('pb-style').value.trim();
+        var fx = document.getElementById('pb-fx').value.trim();
+        var extra = document.getElementById('pb-extra').value.trim();
+        var resolved = resolveCharacterStyle();
+
+        var parts = [];
+        if (studioMode === 'qris_only') {
+          var q = getLayer('layer-qris');
+          var sz = q ? Math.round(q.w) + 'x' + Math.round(q.h) + 'px' : 'proporsional';
+          parts.push('Tata letak QRIS asli yang bersih, kontras tinggi, dan mudah dipindai dengan ukuran ' + sz + ' serta margin tepi ' + qrisMarginPct + '%.');
+          parts.push('Pertahankan pola kotak QR dan data asli tanpa menggambar ulang atau menutupi kode.');
+          if (color) parts.push('Nuansa latar pendukung: ' + color + '.');
+          if (extra) parts.push('Catatan: ' + extra + '.');
+        } else {
+          var phrases = objs.map(function (o) {
+            return o.type === 'Tulisan' ? 'tulisan "' + o.name + '" (ejaan persis)' : '"' + o.name + '"';
+          });
+          if (skinOpt) phrases.push('tampilan "' + skinOpt + '"');
+
+          if (studioMode === 'tulisan') {
+            var tText = textOpt || (objs[0] ? objs[0].name : 'TEKS');
+            parts.push('Desain tipografi ' + (style ? 'bergaya ' + style + ' ' : '') + 'menampilkan tulisan "' + tText + '" dengan ejaan persis.');
+          } else if (phrases.length) {
+            parts.push('Desain ' + (style ? 'bergaya ' + style + ' ' : '') + 'dengan fokus utama pada ' + phrases.join(' dan ') + '.');
+          }
+          if (studioMode !== 'tulisan' && resolved === 'chibi') {
+            parts.push('Gaya Chibi: kepala lebih besar, tubuh kecil, mata ekspresif; pertahankan identitas & ciri khas.');
+          } else if (studioMode !== 'tulisan' && resolved === 'asli') {
+            parts.push('Karakter Asli: pertahankan proporsi tubuh normal & detail kostum.');
+          }
+          if (textOpt && studioMode !== 'tulisan') parts.push('Tulisan: "' + textOpt + '".');
+          if (comp) parts.push('Komposisi: ' + comp + '.');
+          if (pose && studioMode !== 'tulisan') parts.push('Pose: ' + pose + '.');
+          if (expr && studioMode !== 'tulisan') parts.push('Ekspresi: ' + expr + '.');
+          if (lighting) parts.push('Pencahayaan: ' + lighting + '.');
+          if (color) parts.push('Warna: ' + color + '.');
+          if (acc) parts.push('Aksesoris: ' + acc + '.');
+          if (bg) parts.push('Background: ' + bg + '.');
+          if (fx) parts.push('Efek: ' + fx + '.');
+          if (referenceImages.length) parts.push('Referensi gambar: ' + referenceImages.map(function (r) { return r.name; }).join(', ') + '.');
+          if (extra) parts.push('Tambahan: ' + extra + '.');
+          if (studioMode === 'gabungan') parts.push('QRIS tetap menggunakan gambar asli tanpa digambar ulang.');
+        }
+
+        var out = parts.join(' ');
+        document.getElementById('studio-prompt-output').value = out;
+        return out;
+      }
+
+      function setStudioMode(mode) {
+        studioMode = mode;
+        document.querySelectorAll('[data-mode]').forEach(function (btn) {
+          if (btn.getAttribute('data-action') === 'set-mode') {
+            btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+          }
+        });
+        var descs = {
+          karakter: 'Karakter: Fokus pada objek pilihan di satu kanvas terpadu.',
+          tulisan: 'Tulisan: Fokus pada tipografi, nama, atau teks dengan ejaan persis.',
+          qris_only: 'QRIS Only: Hanya menampilkan QRIS asli bersih tanpa karakter/dekorasi luar.',
+          gabungan: 'Gabungan Desain: Gabungkan objek, tulisan, foto, bukti transfer opsional, & QRIS.'
+        };
+        document.getElementById('studio-mode-desc').textContent = descs[mode] || descs.karakter;
+        document.getElementById('pb-objects-section').classList.toggle('hidden', mode === 'qris_only');
+        document.getElementById('pb-heading-title').textContent = mode === 'qris_only' ? 'Prompt Tata Letak QRIS Only' : 'Universal Prompt Studio';
+        if (mode === 'tulisan') setObjectType('Tulisan');
+        generateStudioPrompt();
+        renderArtboard();
+        validateWarnings();
+      }
+
+      function isLayerVisibleInMode(l) {
+        if (!l.visible) return false;
+        if (studioMode === 'qris_only') return l.kind === 'bg' || l.kind === 'qris';
+        return true;
+      }
+
+      function renderArtboard() {
+        var root = document.getElementById('artboard-layers-root');
+        var board = document.getElementById('studio-artboard');
+        if (!root || !board) return;
+        var bw = board.clientWidth || 360;
+        var bh = board.clientHeight || 450;
+
+        root.innerHTML = layers.map(function (l, idx) {
+          if (!isLayerVisibleInMode(l)) return '';
+          if (l.kind === 'bg') {
+            var bgStyle = studioMode === 'qris_only'
+              ? 'background:#ffffff;'
+              : 'background:radial-gradient(circle at 20% 20%, rgba(168,85,247,0.45), transparent 55%), radial-gradient(circle at 80% 80%, rgba(0,212,255,0.35), transparent 55%), ' + (l.color || '#0d0d1a') + ';';
+            return '<div class="absolute inset-0" style="' + bgStyle + 'z-index:' + (idx + 1) + ';"></div>';
+          }
+          var sel = l.id === selectedLayerId;
+          var inner = '';
+          if (l.kind === 'qris') {
+            inner = '<img src="' + l.src + '" alt="QRIS Asli" class="w-full h-full object-contain bg-white rounded-xl p-1 pointer-events-none" />';
+          } else if (l.kind === 'text') {
+            inner = '<div class="w-full h-full flex items-center justify-center text-center font-black tracking-wide leading-tight px-2 pointer-events-none" style="color:' + (l.color || '#ffffff') + ';font-size:' + Math.max(14, Math.round(l.w / 10)) + 'px;text-shadow:0 3px 12px rgba(0,0,0,0.55);">' + escapeHtml(l.text || 'TEKS') + '</div>';
+          } else if (l.kind === 'proof') {
+            inner = l.src
+              ? '<div class="relative w-full h-full pointer-events-none"><img src="' + l.src + '" alt="Bukti Transfer" class="w-full h-full object-cover rounded-xl border border-amber-400" /><span class="absolute bottom-1 left-1 right-1 text-[8px] font-extrabold text-center bg-amber-500 text-black rounded px-1">MENUNGGU VERIFIKASI</span></div>'
+              : '<div class="w-full h-full rounded-xl border border-dashed border-amber-400 bg-amber-500/15 text-amber-200 text-[9px] font-bold flex items-center justify-center text-center p-1 pointer-events-none">Bukti Transfer<br/>(Opsional)</div>';
+          } else {
+            inner = l.src
+              ? '<img src="' + l.src + '" alt="' + escapeHtml(l.label) + '" class="w-full h-full ' + (l.crop ? 'object-cover rounded-xl' : 'object-contain') + ' pointer-events-none" />'
+              : '<div class="w-full h-full rounded-2xl border border-dashed border-cyan-400/60 bg-white/5 text-cyan-200 text-[11px] font-bold flex flex-col items-center justify-center text-center p-2 pointer-events-none"><span>' + escapeHtml(l.label) + '</span><span class="text-[9px] opacity-75 mt-1">Tambah foto / Generate</span></div>';
+          }
+          var cx = Math.max(-40, Math.min(bw - 20, l.x));
+          var cy = Math.max(-40, Math.min(bh - 20, l.y));
+          return '<div data-layer-id="' + l.id + '" class="canvas-layer-item ' + (sel ? 'selected' : '') + ' ' + (l.locked ? 'locked' : '') + ' ' + (l.crop ? 'cropped' : '') + '" style="left:' + cx + 'px;top:' + cy + 'px;width:' + l.w + 'px;height:' + l.h + 'px;opacity:' + l.opacity + ';transform:rotate(' + (l.rot || 0) + 'deg);z-index:' + (idx + 2) + ';">' + inner + '</div>';
+        }).join('');
+
+        renderLayerList();
+      }
+
+      function renderLayerList() {
+        var panel = document.getElementById('layer-list-panel');
+        if (!panel) return;
+        panel.innerHTML = layers.slice().reverse().map(function (l) {
+          var sel = l.id === selectedLayerId;
+          return '<div data-action="select-layer" data-layer-id="' + l.id + '" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl cursor-pointer ' + (sel ? 'bg-neonCyan/15 border border-neonCyan/40 font-bold' : 'zb-chip') + '">' +
+            '<div class="truncate text-[11px]">' + escapeHtml(l.label) + '</div>' +
+            '<div class="flex items-center gap-1 shrink-0"><span class="text-[10px] zb-muted">' + (l.locked ? '🔒' : '') + '</span><button type="button" data-action="toggle-layer-vis" data-layer-id="' + l.id + '" class="text-[11px] px-1">' + (l.visible ? '👁️' : '🚫') + '</button></div>' +
+            '</div>';
+        }).join('');
+      }
+
+      function syncInspector() {
+        var l = getLayer(selectedLayerId);
+        if (!l) return;
+        document.getElementById('inspector-layer-name').textContent = l.label;
+        document.getElementById('insp-w').value = Math.round(l.w);
+        document.getElementById('insp-w-val').textContent = Math.round(l.w) + 'px';
+        document.getElementById('insp-rot').value = Math.round(l.rot || 0);
+        document.getElementById('insp-rot-val').textContent = Math.round(l.rot || 0) + '°';
+        document.getElementById('insp-op').value = l.opacity;
+        document.getElementById('insp-op-val').textContent = Math.round(l.opacity * 100) + '%';
+
+        var q = getLayer('layer-qris');
+        if (q) {
+          document.getElementById('qris-w-slider').value = Math.round(q.w);
+          document.getElementById('qris-w-val').textContent = Math.round(q.w) + 'px';
+          document.getElementById('qris-h-slider').value = Math.round(q.h);
+          document.getElementById('qris-h-val').textContent = Math.round(q.h) + 'px';
+          document.getElementById('qris-rot-slider').value = Math.round(q.rot || 0);
+          document.getElementById('qris-rot-val').textContent = Math.round(q.rot || 0) + '°';
+          var lockBtn = document.getElementById('btn-lock-qris');
+          lockBtn.innerHTML = '<i data-lucide="' + (q.locked ? 'lock' : 'unlock') + '" class="w-3 h-3"></i> ' + (q.locked ? 'Terkunci' : 'Buka Kunci');
+          refreshIcons();
+        }
+      }
+
+      function validateWarnings() {
+        var box = document.getElementById('studio-warnings');
+        if (!box) return;
+        var q = getLayer('layer-qris');
+        var warns = [];
+        if (q && q.visible) {
+          if (q.w < 84 || q.h < 84) warns.push('⚠️ Ukuran QRIS terlalu kecil (< 84px). Perbesar agar tetap mudah dipindai.');
+          if (studioMode !== 'qris_only') {
+            var qIdx = layers.findIndex(function (l) { return l.id === 'layer-qris'; });
+            var overlap = layers.slice(qIdx + 1).some(function (l) {
+              if (!isLayerVisibleInMode(l) || l.kind === 'bg') return false;
+              return !(l.x + l.w < q.x || l.x > q.x + q.w || l.y + l.h < q.y || l.y > q.y + q.h);
+            });
+            if (overlap) warns.push('⚠️ Ada layer lain di depan & menutupi area QRIS.');
+          }
+        }
+        box.innerHTML = warns.map(function (w) {
+          return '<div class="px-3 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-500 text-xs font-bold">' + w + '</div>';
+        }).join('');
+      }
+
+      // Drag on Artboard
+      var dragState = null;
+      document.getElementById('artboard-layers-root').addEventListener('pointerdown', function (ev) {
+        var item = ev.target.closest('[data-layer-id]');
+        if (!item) return;
+        var id = item.getAttribute('data-layer-id');
+        selectedLayerId = id;
+        renderArtboard();
+        syncInspector();
+        var l = getLayer(id);
+        if (!l || l.locked || l.kind === 'bg') return;
+        ev.preventDefault();
+        pushUndo();
+        dragState = { id: id, sx: ev.clientX, sy: ev.clientY, ox: l.x, oy: l.y };
+      });
+
+      window.addEventListener('pointermove', function (ev) {
+        if (!dragState) return;
+        var l = getLayer(dragState.id);
+        if (!l) return;
+        var nx = dragState.ox + (ev.clientX - dragState.sx) / canvasZoom;
+        var ny = dragState.oy + (ev.clientY - dragState.sy) / canvasZoom;
+        if (showSnapGuides) {
+          var board = document.getElementById('studio-artboard');
+          var cx = ((board ? board.clientWidth : 360) - l.w) / 2;
+          var cy = ((board ? board.clientHeight : 450) - l.h) / 2;
+          if (Math.abs(nx - cx) < 10) nx = cx;
+          if (Math.abs(ny - cy) < 10) ny = cy;
+        }
+        l.x = nx;
+        l.y = ny;
+        renderArtboard();
+        validateWarnings();
+      });
+
+      window.addEventListener('pointerup', function () {
+        dragState = null;
+      });
+
+      // History Helpers
+      function getHistory() {
+        try { return JSON.parse(safeGet(STORAGE_HISTORY, '[]')) || []; } catch (e) { return []; }
+      }
+      function pushHistory(mode, prompt) {
+        var list = getHistory();
+        list.unshift({ id: Date.now(), mode: mode, prompt: prompt, time: new Date().toLocaleString('id-ID') });
+        safeSet(STORAGE_HISTORY, JSON.stringify(list.slice(0, 30)));
+        updateHistoryBadge();
+      }
+      function updateHistoryBadge() {
+        document.getElementById('history-count-badge').textContent = getHistory().length;
+      }
+      function renderHistoryModal() {
+        var list = getHistory();
+        var root = document.getElementById('history-list');
+        if (!list.length) {
+          root.innerHTML = '<div class="text-center py-8 zb-muted">Belum ada riwayat tersimpan.</div>';
+          return;
+        }
+        root.innerHTML = list.map(function (item) {
+          return '<div class="p-3 rounded-2xl zb-card space-y-1"><div class="flex justify-between text-[10px] zb-muted"><span class="font-bold uppercase text-neonCyan">' + escapeHtml(item.mode) + '</span><span>' + escapeHtml(item.time) + '</span></div><p class="text-xs zb-sub">' + escapeHtml(item.prompt) + '</p></div>';
+        }).join('');
+      }
+
+      // Export Canvas
+      function loadImageEl(src) {
+        return new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = function () { resolve(null); };
+          img.src = src;
+        });
+      }
+
+      async function buildExportCanvas() {
+        var board = document.getElementById('studio-artboard');
+        var bw = board.clientWidth || 360;
+        var bh = board.clientHeight || 450;
+        var scale = 2;
+        var c = document.createElement('canvas');
+        c.width = bw * scale;
+        c.height = bh * scale;
+        var ctx = c.getContext('2d');
+        ctx.scale(scale, scale);
+
+        if (studioMode === 'qris_only') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, bw, bh);
+        } else {
+          var grad = ctx.createLinearGradient(0, 0, bw, bh);
+          grad.addColorStop(0, '#1e1038');
+          grad.addColorStop(0.5, '#0d1022');
+          grad.addColorStop(1, '#082636');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, bw, bh);
+        }
+
+        for (var i = 0; i < layers.length; i++) {
+          var l = layers[i];
+          if (!isLayerVisibleInMode(l) || l.kind === 'bg') continue;
+          ctx.save();
+          ctx.globalAlpha = l.opacity;
+          ctx.translate(l.x + l.w / 2, l.y + l.h / 2);
+          ctx.rotate(((l.rot || 0) * Math.PI) / 180);
+          if (l.kind === 'text') {
+            ctx.fillStyle = l.color || '#ffffff';
+            ctx.font = '900 ' + Math.max(14, Math.round(l.w / 10)) + 'px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(l.text || 'TEKS', 0, 0);
+          } else if (l.src) {
+            var img = await loadImageEl(l.src);
+            if (img) {
+              if (l.kind === 'qris') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-l.w / 2, -l.h / 2, l.w, l.h);
+              }
+              ctx.drawImage(img, -l.w / 2, -l.h / 2, l.w, l.h);
+            }
+          }
+          ctx.restore();
+        }
+        return c;
+      }
+
+      // HD MAX Engine
+      var hdLevel = 110;
+      var hdScale = 2;
+      var hdFormat = 'png';
+      var hdSourceUrl = '';
+      var hdSourceW = 0;
+      var hdSourceH = 0;
+      var hdResultUrl = '';
+      var hdResultW = 0;
+      var hdResultH = 0;
+
+      function computeHdDims() {
+        if (!hdSourceW || !hdSourceH) return { w: 0, h: 0, capped: false };
+        var maxDim = 3600;
+        var tw = Math.round(hdSourceW * hdScale);
+        var th = Math.round(hdSourceH * hdScale);
+        var capped = false;
+        if (tw > maxDim || th > maxDim) {
+          var r = Math.min(maxDim / tw, maxDim / th);
+          tw = Math.max(1, Math.round(tw * r));
+          th = Math.max(1, Math.round(th * r));
+          capped = true;
+        }
+        return { w: tw, h: th, capped: capped };
+      }
+
+      function updateHdRes() {
+        var t = computeHdDims();
+        document.getElementById('hd-res-before').textContent = hdSourceW ? (hdSourceW + ' × ' + hdSourceH + ' px') : '- × - px';
+        document.getElementById('hd-res-after').textContent = t.w ? (t.w + ' × ' + t.h + ' px' + (t.capped ? ' (maks)' : '')) : '- × - px';
+      }
+
+      function applySharpen(ctx, w, h, strength) {
+        var data = ctx.getImageData(0, 0, w, h);
+        var src = new Uint8ClampedArray(data.data);
+        var dst = data.data;
+        var k = strength * 0.52;
+        var contrast = 1 + strength * 0.12;
+        for (var y = 1; y < h - 1; y++) {
+          for (var x = 1; x < w - 1; x++) {
+            var i = (y * w + x) * 4;
+            for (var c = 0; c < 3; c++) {
+              var center = src[i + c];
+              var sharp = center + k * (4 * center - src[i - w * 4 + c] - src[i + w * 4 + c] - src[i - 4 + c] - src[i + 4 + c]);
+              var out = ((sharp - 128) * contrast) + 128;
+              dst[i + c] = Math.max(0, Math.min(255, Math.round(out)));
+            }
+          }
+        }
+        ctx.putImageData(data, 0, 0);
+      }
+
+      async function processHd() {
+        var status = document.getElementById('hd-status-line');
+        if (!hdSourceUrl) {
+          status.textContent = 'Status: Upload gambar atau ambil dari kanvas.';
+          return;
+        }
+        var qrisSafe = document.getElementById('hd-qris-safe').checked;
+        var target = computeHdDims();
+        var label = hdLevel >= 110 ? 'HD MAX' : ('HD ' + hdLevel + '%');
+        status.textContent = 'Status: Memproses ' + label + '...';
+        await new Promise(function (r) { setTimeout(r, 25); });
+
+        try {
+          var img = await loadImageEl(hdSourceUrl);
+          if (!img) throw new Error('Gambar tidak valid');
+          var out = document.createElement('canvas');
+          out.width = target.w;
+          out.height = target.h;
+          var ctx = out.getContext('2d');
+          if (qrisSafe) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(img, 0, 0, target.w, target.h);
+          } else {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, target.w, target.h);
+            applySharpen(ctx, target.w, target.h, hdLevel >= 110 ? 1.12 : hdLevel / 100);
+          }
+          var mime = hdFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
+          hdResultUrl = out.toDataURL(mime, 0.96);
+          hdResultW = target.w;
+          hdResultH = target.h;
+          document.getElementById('hd-after-img').src = hdResultUrl;
+          updateHdRes();
+          status.textContent = 'Status: Selesai — ' + label + ' (' + target.w + ' × ' + target.h + ' px).';
+          showToast(label + ' selesai diproses!');
+        } catch (e) {
+          status.textContent = 'Status: Gagal memproses (' + (e.message || 'error') + ').';
+        }
+      }
+
+      async function openHdModal() {
+        document.getElementById('modal-hd-max').classList.remove('hidden');
+        document.getElementById('hd-qris-safe').checked = (studioMode === 'qris_only');
+        refreshIcons();
+        var c = await buildExportCanvas();
+        hdSourceUrl = c.toDataURL('image/png');
+        hdSourceW = c.width;
+        hdSourceH = c.height;
+        hdResultUrl = hdSourceUrl;
+        document.getElementById('hd-source-label').textContent = 'Kanvas Studio';
+        document.getElementById('hd-before-img').src = hdSourceUrl;
+        document.getElementById('hd-after-img').src = hdSourceUrl;
+        updateHdRes();
+        await processHd();
+      }
+
+      // Event Delegation (works reliably on Android & desktop)
+      document.addEventListener('click', function (ev) {
+        try {
+          var btn = ev.target.closest('[data-action]');
+          if (!btn) return;
+          var action = btn.getAttribute('data-action');
+
+          switch (action) {
+            case 'theme':
+              setThemeMode(btn.getAttribute('data-theme-val'));
+              break;
+            case 'open-modal':
+              var mid = btn.getAttribute('data-modal');
+              if (mid === 'modal-history') renderHistoryModal();
+              document.getElementById(mid).classList.remove('hidden');
+              refreshIcons();
+              break;
+            case 'close-modal':
+              document.getElementById(btn.getAttribute('data-modal')).classList.add('hidden');
+              break;
+            case 'set-mode':
+              setStudioMode(btn.getAttribute('data-mode'));
+              break;
+            case 'set-obj-type':
+              setObjectType(btn.getAttribute('data-obj-type'));
+              break;
+            case 'set-char-style':
+              setCharacterStyle(btn.getAttribute('data-char-style'));
+              break;
+            case 'add-extra-obj':
+              extraObjects.push({ type: 'Skin', name: '' });
+              renderExtraObjects();
+              break;
+            case 'del-extra-obj':
+              extraObjects.splice(Number(btn.getAttribute('data-idx')), 1);
+              renderExtraObjects();
+              break;
+            case 'apply-chip':
+              document.getElementById('pb-' + btn.getAttribute('data-field')).value = btn.getAttribute('data-val');
+              generateStudioPrompt();
+              break;
+            case 'ai-suggest':
+              runAiSuggestions();
+              break;
+            case 'gen-prompt':
+              generateStudioPrompt();
+              showToast('Prompt dibuat.');
+              break;
+            case 'edit-prompt':
+              document.getElementById('studio-prompt-output').focus();
+              showToast('Silakan edit prompt langsung.');
+              break;
+            case 'copy-prompt':
+              var ta = document.getElementById('studio-prompt-output');
+              if (!ta.value.trim()) generateStudioPrompt();
+              ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              showToast('Prompt disalin!');
+              break;
+            case 'copy-example':
+              var sample = btn.getAttribute('data-sample') || '';
+              var ta2 = document.getElementById('studio-prompt-output');
+              ta2.value = sample;
+              ta2.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              showToast('Contoh prompt disalin!');
+              break;
+            case 'gen-design':
+              var pTxt = generateStudioPrompt();
+              var objs = getAllObjects();
+              var tOpt = document.getElementById('pb-text-opt').value.trim();
+              pushUndo();
+              var tLayer = getLayer('layer-text');
+              if (tLayer) tLayer.text = tOpt || (objs.find(function (o) { return o.type === 'Tulisan'; }) || {}).name || tLayer.text;
+              var cLayer = getLayer('layer-char');
+              if (cLayer && referenceImages.length) cLayer.src = referenceImages[0].url;
+              renderArtboard();
+              syncInspector();
+              validateWarnings();
+              pushHistory(studioMode, pTxt);
+              showToast('Desain diperbarui di kanvas.');
+              break;
+            case 'regen':
+              runAiSuggestions();
+              break;
+            case 'mode-prompt':
+              setStudioMode(btn.getAttribute('data-mode'));
+              showToast('Prompt disesuaikan ke mode tujuan.');
+              break;
+            case 'toggle-qris-lock':
+              var q = getLayer('layer-qris');
+              if (q) { q.locked = !q.locked; renderArtboard(); syncInspector(); }
+              break;
+            case 'reset-qris':
+              var qReset = getLayer('layer-qris');
+              if (qReset) { qReset.locked = false; qReset.w = 130; qReset.h = 130; qReset.rot = 0; qReset.x = 115; qReset.y = 278; renderArtboard(); syncInspector(); validateWarnings(); }
+              break;
+            case 'qris-size':
+              var map = { xs: 78, sm: 104, md: 132, lg: 176, xl: 228 };
+              var sz = map[btn.getAttribute('data-size')] || 132;
+              var qSz = getLayer('layer-qris');
+              if (qSz && !qSz.locked) { qSz.w = sz; qSz.h = sz; renderArtboard(); syncInspector(); validateWarnings(); }
+              break;
+            case 'focus-qris-w':
+              document.getElementById('qris-w-slider').focus();
+              break;
+            case 'qris-pos':
+              var pos = btn.getAttribute('data-pos');
+              var qP = getLayer('layer-qris');
+              var board = document.getElementById('studio-artboard');
+              if (qP && !qP.locked && board) {
+                pushUndo();
+                var bw = board.clientWidth || 360;
+                var bh = board.clientHeight || 450;
+                var mx = bw * (qrisMarginPct / 100);
+                var my = bh * (qrisMarginPct / 100);
+                var xs = { l: mx, c: (bw - qP.w) / 2, r: bw - qP.w - mx };
+                var ys = { t: my, m: (bh - qP.h) / 2, b: bh - qP.h - my };
+                qP.x = xs[pos[1]];
+                qP.y = ys[pos[0]];
+                selectedLayerId = qP.id;
+                renderArtboard();
+                syncInspector();
+                validateWarnings();
+              }
+              break;
+            case 'toggle-proof':
+              var pr = getLayer('layer-proof');
+              if (pr) { pr.visible = !pr.visible; renderArtboard(); }
+              break;
+            case 'remove-proof':
+              var prDel = getLayer('layer-proof');
+              if (prDel) { prDel.src = ''; prDel.visible = false; renderArtboard(); showToast('Bukti transfer dihapus.'); }
+              break;
+            case 'toggle-snap':
+              showSnapGuides = !showSnapGuides;
+              btn.classList.toggle('active', showSnapGuides);
+              document.getElementById('guide-v').classList.toggle('hidden', !showSnapGuides);
+              document.getElementById('guide-h').classList.toggle('hidden', !showSnapGuides);
+              break;
+            case 'undo':
+              if (undoStack.length) { redoStack.push(JSON.stringify(layers)); layers = JSON.parse(undoStack.pop()); renderArtboard(); syncInspector(); validateWarnings(); }
+              break;
+            case 'redo':
+              if (redoStack.length) { undoStack.push(JSON.stringify(layers)); layers = JSON.parse(redoStack.pop()); renderArtboard(); syncInspector(); validateWarnings(); }
+              break;
+            case 'zoom':
+              canvasZoom = Math.max(0.6, Math.min(1.6, Number((canvasZoom + Number(btn.getAttribute('data-delta'))).toFixed(2))));
+              document.getElementById('canvas-zoom-wrapper').style.transform = 'scale(' + canvasZoom + ')';
+              document.getElementById('zoom-label').textContent = Math.round(canvasZoom * 100) + '%';
+              break;
+            case 'add-text-layer':
+              var txt = document.getElementById('pb-text-opt').value.trim() || document.getElementById('pb-dynamic-name').value.trim() || 'ZANN OFFICIAL';
+              pushUndo();
+              var nl = { id: 'txt-' + Date.now(), kind: 'text', label: 'Tulisan: ' + txt.slice(0, 14), visible: true, locked: false, x: 60, y: 60, w: 220, h: 48, rot: 0, opacity: 1, crop: false, text: txt, color: '#ffffff' };
+              layers.push(nl);
+              selectedLayerId = nl.id;
+              renderArtboard();
+              syncInspector();
+              break;
+            case 'fullscreen':
+              buildExportCanvas().then(function (c) {
+                document.getElementById('fullscreen-preview-img').src = c.toDataURL('image/png');
+                document.getElementById('modal-fullscreen').classList.remove('hidden');
+              });
+              break;
+            case 'export':
+              var fmt = btn.getAttribute('data-fmt');
+              buildExportCanvas().then(function (c) {
+                var a = document.createElement('a');
+                a.download = 'zannbod-' + Date.now() + '.' + (fmt === 'jpeg' ? 'jpg' : 'png');
+                a.href = c.toDataURL(fmt === 'jpeg' ? 'image/jpeg' : 'image/png', 0.95);
+                a.click();
+                showToast('Berhasil mengunduh!');
+              });
+              break;
+            case 'save-history':
+              pushHistory(studioMode, document.getElementById('studio-prompt-output').value.trim() || generateStudioPrompt());
+              showToast('Tersimpan ke Riwayat!');
+              break;
+            case 'clear-history':
+              safeSet(STORAGE_HISTORY, '[]');
+              updateHistoryBadge();
+              renderHistoryModal();
+              break;
+            case 'select-layer':
+              selectedLayerId = btn.getAttribute('data-layer-id');
+              renderArtboard();
+              syncInspector();
+              break;
+            case 'toggle-layer-vis':
+              ev.stopPropagation();
+              var lv = getLayer(btn.getAttribute('data-layer-id'));
+              if (lv) { pushUndo(); lv.visible = !lv.visible; renderArtboard(); validateWarnings(); }
+              break;
+            case 'layer-order':
+              var idx = layers.findIndex(function (l) { return l.id === selectedLayerId; });
+              var dir = Number(btn.getAttribute('data-dir'));
+              if (idx > 0 && idx + dir >= 1 && idx + dir < layers.length) {
+                pushUndo();
+                var item = layers.splice(idx, 1)[0];
+                layers.splice(idx + dir, 0, item);
+                renderArtboard();
+                validateWarnings();
+              }
+              break;
+            case 'layer-crop':
+              var lc = getLayer(selectedLayerId);
+              if (lc && lc.kind !== 'qris' && lc.kind !== 'bg') { pushUndo(); lc.crop = !lc.crop; renderArtboard(); }
+              break;
+            case 'layer-dup':
+              var ld = getLayer(selectedLayerId);
+              if (ld && ld.kind !== 'qris' && ld.kind !== 'bg') {
+                pushUndo();
+                var cp = Object.assign({}, ld, { id: 'dup-' + Date.now(), label: ld.label + ' (Salinan)', x: ld.x + 16, y: ld.y + 16 });
+                layers.push(cp);
+                selectedLayerId = cp.id;
+                renderArtboard();
+                syncInspector();
+              }
+              break;
+            case 'layer-lock':
+              var ll = getLayer(selectedLayerId);
+              if (ll) { ll.locked = !ll.locked; renderArtboard(); syncInspector(); }
+              break;
+            case 'layer-del':
+              var lx = getLayer(selectedLayerId);
+              if (lx && lx.kind !== 'qris' && lx.kind !== 'bg') {
+                pushUndo();
+                layers = layers.filter(function (x) { return x.id !== selectedLayerId; });
+                selectedLayerId = 'layer-qris';
+                renderArtboard();
+                syncInspector();
+                validateWarnings();
+              }
+              break;
+            case 'reset-studio':
+              ['pb-dynamic-name', 'pb-skin-opt', 'pb-text-opt', 'pb-color', 'pb-acc', 'pb-bg', 'pb-pose', 'pb-expr', 'pb-lighting', 'pb-comp', 'pb-style', 'pb-fx', 'pb-extra', 'studio-prompt-output'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.value = '';
+              });
+              extraObjects = [];
+              renderExtraObjects();
+              referenceImages = [];
+              document.getElementById('pb-ref-count').textContent = '0 gambar referensi';
+              document.getElementById('pb-ref-strip').innerHTML = '';
+              layers = createDefaultLayers();
+              selectedLayerId = 'layer-qris';
+              setCharacterStyle('auto');
+              setObjectType('Anime');
+              setStudioMode('karakter');
+              renderArtboard();
+              syncInspector();
+              validateWarnings();
+              showToast('Studio direset.');
+              break;
+            case 'open-hd':
+              openHdModal();
+              break;
+            case 'hd-load-canvas':
+              openHdModal();
+              break;
+            case 'hd-level':
+              hdLevel = Number(btn.getAttribute('data-lvl'));
+              document.getElementById('hd-level-slider').value = hdLevel;
+              document.getElementById('hd-level-badge').textContent = hdLevel >= 110 ? 'HD MAX' : ('HD ' + hdLevel + '%');
+              document.getElementById('hd-after-label').textContent = document.getElementById('hd-level-badge').textContent;
+              document.querySelectorAll('[data-action="hd-level"]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+              break;
+            case 'hd-scale':
+              hdScale = Number(btn.getAttribute('data-scale'));
+              document.querySelectorAll('[data-action="hd-scale"]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+              updateHdRes();
+              break;
+            case 'hd-fmt':
+              hdFormat = btn.getAttribute('data-fmt');
+              document.querySelectorAll('[data-action="hd-fmt"]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+              break;
+            case 'hd-zoom':
+              var z = Number(btn.getAttribute('data-zoom'));
+              document.getElementById('hd-compare-zoom-inner').style.transform = 'scale(' + z + ')';
+              document.querySelectorAll('[data-action="hd-zoom"]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+              break;
+            case 'hd-process':
+              processHd();
+              break;
+            case 'hd-apply':
+              if (hdResultUrl) {
+                pushUndo();
+                var hdl = { id: 'hd-' + Date.now(), kind: 'image', label: 'Hasil HD', visible: true, locked: false, x: 40, y: 60, w: 280, h: Math.round(280 * (hdResultH / (hdResultW || 1))), rot: 0, opacity: 1, crop: false, src: hdResultUrl };
+                layers.push(hdl);
+                selectedLayerId = hdl.id;
+                renderArtboard();
+                syncInspector();
+                validateWarnings();
+                document.getElementById('modal-hd-max').classList.add('hidden');
+                showToast('Hasil HD ditambahkan ke kanvas!');
+              }
+              break;
+            case 'hd-download':
+              if (hdResultUrl) {
+                var a = document.createElement('a');
+                a.download = 'zannbod-hd-' + Date.now() + '.' + (hdFormat === 'jpeg' ? 'jpg' : 'png');
+                a.href = hdResultUrl;
+                a.click();
+                showToast('Hasil HD diunduh!');
+              }
+              break;
+          }
+        } catch (err) {
+          showToast('Terjadi kesalahan kecil, silakan coba lagi.');
+        }
+      });
+
+      // Input Listeners
+      document.getElementById('pb-extra-objects-list').addEventListener('input', function (ev) {
+        var idx = Number(ev.target.getAttribute('data-extra-idx'));
+        if (!extraObjects[idx]) return;
+        if (ev.target.classList.contains('extra-obj-name')) extraObjects[idx].name = ev.target.value;
+        if (ev.target.classList.contains('extra-obj-type')) extraObjects[idx].type = ev.target.value;
+      });
+
+      document.getElementById('insp-w').addEventListener('input', function (ev) {
+        var l = getLayer(selectedLayerId);
+        if (!l || l.kind === 'bg') return;
+        var v = Number(ev.target.value);
+        var r = l.h / (l.w || 1);
+        l.w = v;
+        if (l.kind === 'qris' || l.kind === 'image') l.h = Math.max(40, Math.round(v * r));
+        renderArtboard();
+        syncInspector();
+        validateWarnings();
+      });
+
+      document.getElementById('insp-rot').addEventListener('input', function (ev) {
+        var l = getLayer(selectedLayerId);
+        if (!l || l.kind === 'bg') return;
+        l.rot = Number(ev.target.value);
+        renderArtboard();
+        syncInspector();
+      });
+
+      document.getElementById('insp-op').addEventListener('input', function (ev) {
+        var l = getLayer(selectedLayerId);
+        if (!l || l.kind === 'bg') return;
+        l.opacity = Number(ev.target.value);
+        renderArtboard();
+        syncInspector();
+      });
+
+      document.getElementById('qris-w-slider').addEventListener('input', function (ev) {
+        var q = getLayer('layer-qris');
+        if (!q || q.locked) return;
+        q.w = Number(ev.target.value);
+        renderArtboard();
+        syncInspector();
+        validateWarnings();
+      });
+
+      document.getElementById('qris-h-slider').addEventListener('input', function (ev) {
+        var q = getLayer('layer-qris');
+        if (!q || q.locked) return;
+        q.h = Number(ev.target.value);
+        renderArtboard();
+        syncInspector();
+        validateWarnings();
+      });
+
+      document.getElementById('qris-margin-slider').addEventListener('input', function (ev) {
+        qrisMarginPct = Number(ev.target.value);
+        document.getElementById('qris-margin-val').textContent = qrisMarginPct + '%';
+        generateStudioPrompt();
+      });
+
+      document.getElementById('qris-rot-slider').addEventListener('input', function (ev) {
+        var q = getLayer('layer-qris');
+        if (!q || q.locked) return;
+        q.rot = Number(ev.target.value);
+        renderArtboard();
+        syncInspector();
+      });
+
+      document.getElementById('hd-level-slider').addEventListener('input', function (ev) {
+        hdLevel = Number(ev.target.value);
+        var label = hdLevel >= 110 ? 'HD MAX' : ('HD ' + hdLevel + '%');
+        document.getElementById('hd-level-badge').textContent = label;
+        document.getElementById('hd-after-label').textContent = label;
+      });
+
+      document.getElementById('hd-split-slider').addEventListener('input', function (ev) {
+        var v = Number(ev.target.value);
+        document.getElementById('hd-before-clip').style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)';
+        document.getElementById('hd-divider-line').style.left = v + '%';
+      });
+
+      // File Uploads
+      document.getElementById('input-ref-upload').addEventListener('change', function (ev) {
+        Array.prototype.slice.call(ev.target.files || []).forEach(function (file) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            referenceImages.push({ id: 'ref-' + Date.now() + Math.random(), name: file.name, url: reader.result });
+            document.getElementById('pb-ref-count').textContent = referenceImages.length + ' gambar referensi';
+            document.getElementById('pb-ref-strip').innerHTML = referenceImages.map(function (r) {
+              return '<img src="' + r.url + '" alt="' + escapeHtml(r.name) + '" class="w-14 h-14 rounded-xl object-cover border border-slate-500/30 shrink-0" />';
+            }).join('');
+          };
+          reader.readAsDataURL(file);
+        });
+        ev.target.value = '';
+      });
+
+      document.getElementById('input-qris-upload').addEventListener('change', function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          pushUndo();
+          var q = getLayer('layer-qris');
+          if (q) { q.src = reader.result; q.visible = true; selectedLayerId = q.id; }
+          renderArtboard();
+          syncInspector();
+          validateWarnings();
+          showToast('QRIS asli dimuat.');
+        };
+        reader.readAsDataURL(file);
+        ev.target.value = '';
+      });
+
+      document.getElementById('input-proof-upload').addEventListener('change', function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          pushUndo();
+          var p = getLayer('layer-proof');
+          if (p) { p.src = reader.result; p.visible = true; selectedLayerId = p.id; }
+          renderArtboard();
+          syncInspector();
+          showToast('Bukti transfer dimuat (MENUNGGU VERIFIKASI).');
+        };
+        reader.readAsDataURL(file);
+        ev.target.value = '';
+      });
+
+      document.getElementById('input-photo-upload').addEventListener('change', function (ev) {
+        Array.prototype.slice.call(ev.target.files || []).forEach(function (file) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            pushUndo();
+            var nl = { id: 'photo-' + Date.now() + Math.random(), kind: 'image', label: file.name.slice(0, 18), visible: true, locked: false, x: 70, y: 120, w: 150, h: 150, rot: 0, opacity: 1, crop: false, src: reader.result };
+            layers.push(nl);
+            selectedLayerId = nl.id;
+            renderArtboard();
+            syncInspector();
+            validateWarnings();
+          };
+          reader.readAsDataURL(file);
+        });
+        ev.target.value = '';
+      });
+
+      document.getElementById('input-hd-upload').addEventListener('change', function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = async function () {
+          var img = await loadImageEl(reader.result);
+          if (!img) return;
+          hdSourceUrl = reader.result;
+          hdSourceW = img.naturalWidth || img.width;
+          hdSourceH = img.naturalHeight || img.height;
+          hdResultUrl = hdSourceUrl;
+          document.getElementById('hd-source-label').textContent = file.name.slice(0, 18);
+          document.getElementById('hd-before-img').src = hdSourceUrl;
+          document.getElementById('hd-after-img').src = hdSourceUrl;
+          updateHdRes();
+          await processHd();
+        };
+        reader.readAsDataURL(file);
+        ev.target.value = '';
+      });
+
+      // OS theme listener for Auto mode
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+          if (getThemeMode() === 'auto') applyTheme('auto');
+        });
+      }
+
+      // Bootstrap
+      window.addEventListener('load', function () {
+        applyTheme(getThemeMode());
+        setCharacterStyle('auto');
+        setObjectType('Anime');
+        generateStudioPrompt();
+        renderArtboard();
+        syncInspector();
+        validateWarnings();
+        updateHistoryBadge();
+        refreshIcons();
+      });
+    })();
+  </script>
+</body>
+</html>
